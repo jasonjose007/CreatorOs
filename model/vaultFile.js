@@ -25,14 +25,21 @@ const vaultFileSchema = new mongoose.Schema(
     size: {
       type: Number,
       required: true,
-      min: [0, 'File size cannot be negative'],
+      min: [0, "File size cannot be negative"],
+      validate: Number.isFinite,
     },
     mimetype: {
       type: String,
       required: true,
     },
+    shareToken: { type: String },
+    visibility: { type: String, enum: ["private", "public"], default: "private" },
+    downloads: { type: Number, default: 0 },
   },
   { timestamps: true },
 );
+
+vaultFileSchema.index({ userId: 1, createdAt: -1 });
+vaultFileSchema.index({ shareToken: 1 }, { unique: true, sparse: true });
 
 module.exports = mongoose.model("VaultFile", vaultFileSchema);
